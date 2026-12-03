@@ -6,8 +6,8 @@ The plan says **what** we build. This file says **in what order** and **in which
 
 ## 1. Where we are today
 
-**zenin-market-api** — folder skeleton only. No `package.json`, no TypeScript, no code.
-It has the README, LICENSE, `.editorconfig`, `.gitignore` and empty module folders.
+**zenin-market-api** — tooling done: docs (API-01) and TypeScript strict, ESLint, Prettier, Vitest and CI (API-02).
+No application code yet: `src/` has the empty module folders and a smoke test.
 
 **zenin-market-web** — clean Angular 22.3 scaffold on SCSS. `npm ci`, `ng build` and `ng test` pass.
 WEB-01 is done (PRs #3 and #4). Leftovers, all handled in later PRs:
@@ -76,9 +76,9 @@ The `lint` and `typecheck` scripts exist after API-02 and WEB-02. Until then, ru
 
 Goal: both repos build, lint, test and run an empty app on CI. No business logic.
 
-Order: API-01 → WEB-01 ✅ → API-02 → WEB-02 → API-03 → API-04 → WEB-03.
+Order: API-01 ✅ → WEB-01 ✅ → API-02 ✅ → WEB-02 → API-03 → API-04 → WEB-03.
 
-**API-01 · `docs/project-plan`**
+**API-01 · `docs/project-plan`** ✅ (PR #3)
 - Add the Plan and this roadmap to `docs/`. Replace the README.
 - Fix the README (dead plan link, roadmap checkboxes, honest "Getting started").
 - Done when: the README links resolve on GitHub.
@@ -87,13 +87,14 @@ Order: API-01 → WEB-01 ✅ → API-02 → WEB-02 → API-03 → API-04 → WEB
 - Project renamed to `zenin-market-web`, placeholder removed, title "Zenin Market",
   `typescript@~6.0.3`, SCSS everywhere, README fixed, Prettier clean.
 
-**API-02 · `chore/backend-tooling`**
+**API-02 · `chore/backend-tooling`** ✅ (PR #4)
 - `npm init`; Node engine 24; `.node-version`.
 - Install dev tooling: typescript (~6.0.3), tsx, `@types/node@24`, eslint + typescript-eslint,
   prettier, vitest.
 - `tsconfig` strict; `.prettierrc` (4 spaces, double quotes); `.prettierignore` (`package.json`,
   `package-lock.json`, `dist`); eslint config.
-- Scripts: `dev` (`tsx watch --env-file=.env`), `build`, `start`, `typecheck`, `lint`, `format`, `test`.
+- Scripts: `typecheck`, `lint`, `format`, `format:check`, `test`, `test:watch`.
+  (`dev`, `build` and `start` moved to API-03: `tsc` fails with TS18003 while `src/` has no non-test file.)
 - One smoke test.
 - GitHub Actions: typecheck + lint + test on PRs to `develop`.
 - Done when: CI is green on the PR itself.
@@ -110,6 +111,8 @@ Order: API-01 → WEB-01 ✅ → API-02 → WEB-02 → API-03 → API-04 → WEB
 - `app.ts` (`trust proxy` 1, helmet, cors, json, pino-http) and `server.ts` (Mongo connect,
   graceful shutdown).
 - Error classes and error middleware (one JSON error shape). `GET /health`.
+- Scripts: `dev` (`tsx watch --env-file=.env src/server.ts`), `build` (`tsc -p tsconfig.build.json`),
+  `start` (`node --env-file=.env dist/server.js`). Relative imports use the `.js` extension (NodeNext).
 - Done when: a `supertest` test covers `/health` and the error shape, and the server boots against Atlas.
 
 **API-04 · `feat/backend-openapi`**
