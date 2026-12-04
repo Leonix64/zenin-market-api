@@ -45,6 +45,7 @@ export function validateRequest(schemas: RequestSchemas): RequestHandler {
                 });
             }
         }
+
         if (issues.length > 0) {
             next(new ValidationError("Invalid request", issues));
             return;
