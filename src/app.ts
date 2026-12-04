@@ -5,6 +5,8 @@ import { pinoHttp } from "pino-http";
 import { env } from "./shared/config/env.js";
 import { logger } from "./shared/logger.js";
 import { errorHandler, notFoundHandler } from "./shared/middleware/error-handler.js";
+import { healthRouter } from "./modules/health/health.routes.js";
+import { createDocsRouter } from "./shared/openapi/docs-router.js";
 
 export function createApp() {
     const app = express();
@@ -15,9 +17,8 @@ export function createApp() {
     app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
     app.use(express.json());
 
-    app.get("/health", (_req, res) => {
-        res.json({ status: "ok" });
-    });
+    app.use(healthRouter);
+    app.use(createDocsRouter());
 
     app.use(notFoundHandler);
     app.use(errorHandler);
