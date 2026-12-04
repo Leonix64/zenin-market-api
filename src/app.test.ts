@@ -18,4 +18,16 @@ describe("app", () => {
             error: { code: "NOT_FOUND", message: "Route GET /nope not found" },
         });
     });
+
+    // Broken JSON: 400 validation error instead of a 500.
+    it("malformed JSON body returns a validation error", async () => {
+        const res = await request(app)
+            .post("/health")
+            .set("Content-Type", "application/json")
+            .send("{bad json");
+        expect(res.status).toBe(400);
+        expect(res.body).toEqual({
+            error: { code: "VALIDATION_ERROR", message: "Malformed JSON body" },
+        });
+    });
 });
