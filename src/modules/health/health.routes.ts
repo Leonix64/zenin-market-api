@@ -2,8 +2,10 @@ import { Router } from "express";
 import { z } from "zod";
 import { openApiRegistry } from "../../shared/openapi/openapi-registry.js";
 
+// Shape of the /health response, shown in the docs as "HealthResponse".
 const healthResponseSchema = z.object({ status: z.literal("ok") }).meta({ id: "HealthResponse" });
 
+// Add /health to the OpenAPI docs.
 openApiRegistry.registerPath({
     method: "get",
     path: "/health",
@@ -17,6 +19,7 @@ openApiRegistry.registerPath({
     },
 });
 
+// Simple check that the API is running.
 export const healthRouter = Router();
 
 healthRouter.get("/health", (_req, res) => {

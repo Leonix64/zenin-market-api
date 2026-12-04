@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import type { ZodType } from "zod";
 import { ValidationError } from "../errors/app-error.js";
 
+// Zod schemas for the parts of the request we want to check. All are optional.
 export interface RequestSchemas {
     body?: ZodType;
     params?: ZodType;
@@ -10,6 +11,7 @@ export interface RequestSchemas {
 
 type RequestPart = keyof RequestSchemas;
 
+// One problem found in the request, sent back in error.details.
 export interface ValidationIssue {
     location: RequestPart;
     path: string;
@@ -33,6 +35,8 @@ export function validateRequest(schemas: RequestSchemas): RequestHandler {
                 validated[part] = result.data;
                 continue;
             }
+
+            // Collect every issue, so the client sees all mistakes at once.
             for (const issue of result.error.issues) {
                 issues.push({
                     location: part,

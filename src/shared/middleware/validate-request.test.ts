@@ -5,6 +5,7 @@ import { z } from "zod";
 import { errorHandler } from "./error-handler.js";
 import { validateRequest } from "./validate-request.js";
 
+// Small fake app with one route, because no real POST route exists yet.
 function createTestApp() {
     const app = express();
     app.use(express.json());

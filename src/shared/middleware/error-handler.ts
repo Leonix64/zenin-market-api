@@ -2,10 +2,12 @@ import type { ErrorRequestHandler, RequestHandler } from "express";
 import { AppError, NotFoundError } from "../errors/app-error.js";
 import { ValidationError } from "../errors/app-error.js";
 
+// Runs when no route matched the request and answers with a 404.
 export const notFoundHandler: RequestHandler = (req, _res, next) => {
     next(new NotFoundError(`Route ${req.method} ${req.path} not found`));
 };
 
+// Sends every error with the same shape: { error: { code, message, details? } }.
 export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     const appError = toAppError(err);
     if (appError) {
@@ -14,6 +16,8 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
         });
         return;
     }
+
+    // Returns an AppError when we know how to answer the error, or undefined when we don't.
     function toAppError(err: unknown): AppError | undefined {
         if (err instanceof AppError) return err;
         if (isMalformedJsonError(err)) return new ValidationError("Malformed JSON body");
